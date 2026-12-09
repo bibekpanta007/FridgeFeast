@@ -6,6 +6,7 @@ import MealCard from "../components/MealCard";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import useApiData from "../hooks/useApiData";
+import { useFavorites } from "../context/FavoritesContext";
 import {
   searchByIngredient,
   searchByName,
@@ -15,6 +16,7 @@ import { COLORS, SPACING } from "../constants/theme";
 
 export default function MealListScreen({ route, navigation }) {
   const { query, mode, category } = route.params || {};
+  const { favorites, isFavorite, toggleFavorite } = useFavorites();
 
   // pick the right API call depending on how the user got here
   let apiFunction = searchByName;
@@ -47,12 +49,15 @@ export default function MealListScreen({ route, navigation }) {
       <FlatList
         data={data}
         keyExtractor={(item) => item.idMeal}
+        extraData={favorites} // re-render the hearts when favorites change
         renderItem={({ item }) => (
           <MealCard
             meal={item}
             onPress={() =>
               navigation.navigate("MealDetail", { mealId: item.idMeal })
             }
+            isFavorite={isFavorite(item.idMeal)}
+            onToggleFavorite={() => toggleFavorite(item)}
           />
         )}
         contentContainerStyle={styles.list}

@@ -14,6 +14,7 @@ import Header from "../components/Header";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import useApiData from "../hooks/useApiData";
+import { useFavorites } from "../context/FavoritesContext";
 import { getMealById } from "../api/mealApi";
 import { getIngredients, getSteps } from "../utils/recipeHelpers";
 import { COLORS, SPACING, RADIUS } from "../constants/theme";
@@ -21,6 +22,7 @@ import { COLORS, SPACING, RADIUS } from "../constants/theme";
 export default function MealDetailScreen({ route, navigation }) {
   const { mealId } = route.params;
   const insets = useSafeAreaInsets();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const {
     data: meal,
     loading,
@@ -47,6 +49,7 @@ export default function MealDetailScreen({ route, navigation }) {
 
   const ingredients = getIngredients(meal);
   const steps = getSteps(meal.strInstructions);
+  const saved = isFavorite(meal.idMeal);
 
   // category, cuisine and up to two extra tags, without duplicates
   const extraTags = meal.strTags
@@ -115,7 +118,7 @@ export default function MealDetailScreen({ route, navigation }) {
         </View>
       </ScrollView>
 
-      {/* back button floats over the photo and stays in place while scrolling */}
+      {/* back and heart buttons float over the photo and stay in place while scrolling */}
       <TouchableOpacity
         style={[
           styles.circleButton,
@@ -124,6 +127,20 @@ export default function MealDetailScreen({ route, navigation }) {
         onPress={navigation.goBack}
       >
         <Ionicons name="chevron-back" size={24} color={COLORS.text} />
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.circleButton,
+          { top: insets.top + SPACING.sm, right: SPACING.md },
+        ]}
+        onPress={() => toggleFavorite(meal)}
+      >
+        <Ionicons
+          name={saved ? "heart" : "heart-outline"}
+          size={22}
+          color={saved ? COLORS.heart : COLORS.text}
+        />
       </TouchableOpacity>
     </View>
   );
@@ -142,7 +159,7 @@ const styles = StyleSheet.create({
     height: 300,
   },
   content: {
-    marginTop: -RADIUS.lg, // pulls the white card up over the photo a little
+    marginTop: -RADIUS.lg, // pulls the card up over the photo a little
     backgroundColor: COLORS.background,
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
